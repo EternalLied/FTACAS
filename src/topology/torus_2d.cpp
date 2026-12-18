@@ -29,13 +29,15 @@ Torus2D::Torus2D(const int width,
         for (auto col = 0; col < (width - 1); ++col) {
             const auto src = (row * width) + col;
             const auto dest = src + 1;
-            connect_(src, dest, bandwidth, latency, true);
+            addPhysLink(deviceNode(src), deviceNode(dest), bandwidth, latency);
+            addPhysLink(deviceNode(dest), deviceNode(src), bandwidth, latency);
         }
 
         // wrap-around
         const auto src = (row * width) + (width - 1);
         const auto dest = (row * width);
-        connect_(src, dest, bandwidth, latency, true);
+        addPhysLink(deviceNode(src), deviceNode(dest), bandwidth, latency);
+        addPhysLink(deviceNode(dest), deviceNode(src), bandwidth, latency);
     }
 
     // connect y-axis wise
@@ -43,12 +45,14 @@ Torus2D::Torus2D(const int width,
         for (auto row = 0; row < (height - 1); ++row) {
             const auto src = (row * width) + col;
             const auto dest = src + width;
-            connect_(src, dest, bandwidth, latency, true);
+            addPhysLink(deviceNode(src), deviceNode(dest), bandwidth, latency);
+            addPhysLink(deviceNode(dest), deviceNode(src), bandwidth, latency);
         }
 
         // wrap-around
         const auto src = ((height - 1) * width) + col;
         const auto dest = col;
-        connect_(src, dest, bandwidth, latency, true);
+        addPhysLink(deviceNode(src), deviceNode(dest), bandwidth, latency);
+        addPhysLink(deviceNode(dest), deviceNode(src), bandwidth, latency);
     }
 }

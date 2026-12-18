@@ -31,7 +31,8 @@ Hypercube3D::Hypercube3D(
                 const auto src = (z * size_x * size_y) + (y * size_x) + x;
                 const auto dest = (z * size_x * size_y) + (y * size_x) + dest_x;
 
-                connect_(src, dest, bandwidth, latency, true);
+                addPhysLink(deviceNode(src), deviceNode(dest), bandwidth, latency);
+                addPhysLink(deviceNode(dest), deviceNode(src), bandwidth, latency);
             }
         }
     }
@@ -44,7 +45,8 @@ Hypercube3D::Hypercube3D(
                 const auto src = (z * size_x * size_y) + (y * size_x) + x;
                 const auto dest = (z * size_x * size_y) + (dest_y * size_x) + x;
 
-                connect_(src, dest, bandwidth, latency, true);
+                addPhysLink(deviceNode(src), deviceNode(dest), bandwidth, latency);
+                addPhysLink(deviceNode(dest), deviceNode(src), bandwidth, latency);
             }
         }
     }
@@ -57,7 +59,8 @@ Hypercube3D::Hypercube3D(
                 const auto src = (z * size_x * size_y) + (y * size_x) + x;
                 const auto dest = (dest_z * size_x * size_y) + (y * size_x) + x;
 
-                connect_(src, dest, bandwidth, latency, true);
+                addPhysLink(deviceNode(src), deviceNode(dest), bandwidth, latency);
+                addPhysLink(deviceNode(dest), deviceNode(src), bandwidth, latency);
             }
         }
     }

@@ -23,7 +23,8 @@ TEST_F(TestConfig, Mesh5x5) {
     const auto latency = 0.5;
     const auto bandwidth = 50.0;
 
-    const auto topology = Mesh2D(width, height, bandwidth, latency);
+    auto topology = Mesh2D(width, height, bandwidth, latency);
+    topology.finalizeReachability_();
     const auto npusCount = topology.npusCount();
     ASSERT_EQ(npusCount, width * height);
 
@@ -53,7 +54,8 @@ TEST_F(TestConfig, Mesh10x10) {
     const auto latency = 1;
     const auto bandwidth = 100.0;
 
-    const auto topology = Mesh2D(width, height, bandwidth, latency);
+    auto topology = Mesh2D(width, height, bandwidth, latency);
+    topology.finalizeReachability_();
     const auto npusCount = topology.npusCount();
     ASSERT_EQ(npusCount, width * height);
 
@@ -83,7 +85,8 @@ TEST_F(TestConfig, Mesh7x12) {
     const auto latency = 1;
     const auto bandwidth = 100.0;
 
-    const auto topology = Mesh2D(width, height, bandwidth, latency);
+    auto topology = Mesh2D(width, height, bandwidth, latency);
+    topology.finalizeReachability_();
     const auto npusCount = topology.npusCount();
     ASSERT_EQ(npusCount, width * height);
 

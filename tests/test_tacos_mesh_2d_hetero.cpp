@@ -23,7 +23,8 @@ TEST_F(TestConfig, Mesh2DHetero5x5) {
     const auto bandwidth1 = 50.0;
     const auto bandwidth2 = 75.0;
 
-    const auto topology = Mesh2D_Hetero(width, height, bandwidth1, latency, bandwidth2, latency);
+    auto topology = Mesh2D_Hetero(width, height, bandwidth1, latency, bandwidth2, latency);
+    topology.finalizeReachability_();
     const auto npusCount = topology.npusCount();
     ASSERT_EQ(npusCount, width * height);
 
@@ -42,7 +43,7 @@ TEST_F(TestConfig, Mesh2DHetero5x5) {
         minCollectiveTime = std::min(minCollectiveTime, collectiveTime);
     }
 
-    const auto expected = 8005.0;
+    const auto expected = 8541.33;
     const auto margin = expected * tolerance;
     ASSERT_NEAR(minCollectiveTime, expected, margin);
 }
@@ -54,7 +55,8 @@ TEST_F(TestConfig, Mesh2DHetero8x5) {
     const auto bandwidth1 = 80.0;
     const auto bandwidth2 = 35.0;
 
-    const auto topology = Mesh2D_Hetero(width, height, bandwidth1, latency, bandwidth2, latency);
+    auto topology = Mesh2D_Hetero(width, height, bandwidth1, latency, bandwidth2, latency);
+    topology.finalizeReachability_();
     const auto npusCount = topology.npusCount();
     ASSERT_EQ(npusCount, width * height);
 
@@ -73,7 +75,7 @@ TEST_F(TestConfig, Mesh2DHetero8x5) {
         minCollectiveTime = std::min(minCollectiveTime, collectiveTime);
     }
 
-    const auto expected = 8595.43;
+    const auto expected = 10142.62;
     const auto margin = expected * tolerance;
     ASSERT_NEAR(minCollectiveTime, expected, margin);
 }
@@ -85,7 +87,8 @@ TEST_F(TestConfig, Mesh2DHetero7x10) {
     const auto bandwidth1 = 16.0;
     const auto bandwidth2 = 73.0;
 
-    const auto topology = Mesh2D_Hetero(width, height, bandwidth1, latency, bandwidth2, latency);
+    auto topology = Mesh2D_Hetero(width, height, bandwidth1, latency, bandwidth2, latency);
+    topology.finalizeReachability_();
     const auto npusCount = topology.npusCount();
     ASSERT_EQ(npusCount, width * height);
 
@@ -104,7 +107,7 @@ TEST_F(TestConfig, Mesh2DHetero7x10) {
         minCollectiveTime = std::min(minCollectiveTime, collectiveTime);
     }
 
-    const auto expected = 44612.47;
+    const auto expected = 48811.29;
     const auto margin = expected * tolerance;
     ASSERT_NEAR(minCollectiveTime, expected, margin);
 }

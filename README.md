@@ -1,224 +1,265 @@
-<!--
-## This source code is licensed under the MIT license found in the
-## LICENSE file in the root directory of this source tree.
-##
-## Copyright (c) 2022-2025 Intel Corporation
-## Copyright (c) 2022-2025 Georgia Institute of Technology
--->
+# FTACAS
 
-# 🌮 TACOS
-### [T]opology-[A]ware [Co]llective Algorithm [S]ynthesizer for Distributed Machine Learning
+FTACAS 是基于 [TACOS](https://github.com/astra-sim/tacos) 扩展的拓扑感知集合通信算法合成器，面向分布式机器学习与高性能计算中的集合通信性能分析。
 
-## Latest Release
-[Latest Release](https://github.com/astra-sim/tacos/releases)
+输入网络拓扑、集合通信类型和数据规模后，FTACAS 在时间扩展网络（Time-Expanded Network，TEN）上执行事件驱动的链路—数据块匹配与路由调度，输出集合通信估计时间、算法带宽和平均链路利用率。当前工程重点支持设备直连、多交换机中转（Switch-Transit）、AllGather、AllToAll 以及多轮随机化搜索。
 
-## Project Status
-| branch | Build | Test | Format |
-|:---:|:---:|:---:|:---:|
-| **main** | [![build-ubuntu](https://github.com/astra-sim/tacos/actions/workflows/build-ubuntu.yml/badge.svg?branch=main)](https://github.com/astra-sim/tacos/actions/workflows/build-ubuntu.yml) [![build-macos](https://github.com/astra-sim/tacos/actions/workflows/build-macos.yml/badge.svg?branch=main)](https://github.com/astra-sim/tacos/actions/workflows/build-macos.yml) | [![test-ubuntu](https://github.com/astra-sim/tacos/actions/workflows/test-ubuntu.yml/badge.svg?branch=main)](https://github.com/astra-sim/tacos/actions/workflows/test-ubuntu.yml) [![test-macos](https://github.com/astra-sim/tacos/actions/workflows/test-macos.yml/badge.svg?branch=main)](https://github.com/astra-sim/tacos/actions/workflows/test-macos.yml) | [![format](https://github.com/astra-sim/tacos/actions/workflows/check-clang-format.yml/badge.svg?branch=main)](https://github.com/astra-sim/tacos/actions/workflows/check-clang-format.yml) |
-| **develop** | [![build-ubuntu](https://github.com/astra-sim/tacos/actions/workflows/build-ubuntu.yml/badge.svg?branch=develop)](https://github.com/astra-sim/tacos/actions/workflows/build-ubuntu.yml) [![build-macos](https://github.com/astra-sim/tacos/actions/workflows/build-macos.yml/badge.svg?branch=develop)](https://github.com/astra-sim/tacos/actions/workflows/build-macos.yml) | [![test-ubuntu](https://github.com/astra-sim/tacos/actions/workflows/test-ubuntu.yml/badge.svg?branch=develop)](https://github.com/astra-sim/tacos/actions/workflows/test-ubuntu.yml) [![test-macos](https://github.com/astra-sim/tacos/actions/workflows/test-macos.yml/badge.svg?branch=develop)](https://github.com/astra-sim/tacos/actions/workflows/test-macos.yml) | [![format](https://github.com/astra-sim/tacos/actions/workflows/check-clang-format.yml/badge.svg?branch=develop)](https://github.com/astra-sim/tacos/actions/workflows/check-clang-format.yml) |
+## 核心特性
 
-# Overview
-TACOS is a topology-aware collective algorithm synthesizer:
-- TACOS receives a network topology description and target collective patterns.
-- Then, TACOS autonomously analyzes provided inputs and synthesizes topology-aware collective algorithms.
+- **两类集合通信**：支持 AllGather 和 AllToAll，并可分别采用直接邻居匹配和逐跳贪心路由策略。
+- **统一物理拓扑建模**：在同一有向图中描述 Device 与 Switch 节点，支持设备直连、设备—交换机以及交换机—交换机链路。
+- **多交换机中转**：根据物理图计算设备间可达性和路由，调度时预留沿途链路与交换机端口资源。
+- **交换机转发模型**：支持 Store-and-Forward 与 Cut-Through，并可配置交换机复制能力及输入、输出并发上限。
+- **异构与并行链路**：每条物理链路可独立设置带宽和延迟；同一节点对之间的多条并行链路分别进行资源占用统计。
+- **多轮随机化搜索**：重复执行合成过程并保留最短集合通信时间对应的调度结果，可在中断后输出当前最佳结果。
+- **命令行与 C++ API**：既可直接运行内置实验场景，也可将 `tacos` 库嵌入其他 C++17 工程。
 
-The below figure summarizes the TACOS framework:
-![TACOS Abstraction](https://github.com/astra-sim/tacos/blob/main/docs/tacos_overview.png)
+## 工作流程
 
-## Constraints
-TACOS currently supports:
-- Network topology: point-to-point (direct-connect) only. Networks can be asymmetric and heterogeneous.
-  - Switch should be unwound to point-to-point connections.
-- Target collective pattern: All-Gather
-  - Although Reduce-Scatter and All-Reduce can be supported by TACOS, their implementations are currently in progress.
-  - All-to-All is not supported in TACOS.
-- Output: TACOS currently reports the estimated collective time of the synthesized collective algorithm.
-  - MSCCL-XML generation is currently in progress so that the TACOS algorithm can run on real systems via MSCCL (see [MSCCLang Paper](https://dl.acm.org/doi/10.1145/3575693.3575724)).
+```mermaid
+flowchart TD
+    T["网络拓扑 Topology<br/>物理链路、交换机、带宽与延迟"]
+    C["集合通信 Collective<br/>AllGather / AllToAll"]
+    S["数据块大小 Chunk Size"]
 
-## Paper
-Please find more information about the framework in the TACOS paper [[IEEExplorer]](https://arxiv.org/abs/2304.05301) [[arXiv]](https://arxiv.org/abs/2304.05301).
-- You can cite the paper (BibTeX) by clicking the *Cite this repository* button (on the right side toolbar below the *About* tab).
-
-
-# Contact Us
-For any questions about TACOS, please contact [Will Won](mailto:william.won@gatech.edu)
-or [Tushar Krishna](mailto:tushar@ece.gatech.edu). You can also search for or create new GitHub issues.
-
-## Contributing
-We sincerely appreciate your contribution to the TACOS project! Please see [CONTRIBUTING.md](https://github.com/astra-sim/tacos/blob/main/CONTRIBUTING.md) for contribution guidelines.
-
-
-# Getting Started
-## Prerequisite
-TACOS is a C++17-based project, using CMake as the build manager.
-- `g++` or `clang`
-- `cmake >= 3.26`
-
-### Docker
-We also deploy TACOS in Docker Image. You can pull this image via Docker Hub.
-```sh
-docker pull astrasim/tacos:latest
-docker run -it astrasim/tacos:latest
+    T --> I["初始化 TEN<br/>标记数据块初始位置"]
+    C --> I
+    S --> I
+    I --> E["事件队列取出下一时间点"]
+    E --> A["处理到达事件<br/>更新数据块位置与目标条件"]
+    A --> D{"所有目标条件已满足？"}
+    D -- "是" --> O["输出性能指标<br/>Collective Time<br/>Algorithm Bandwidth<br/>Link Utilization"]
+    D -- "否" --> M["链路—数据块匹配<br/>路由选择与资源检查"]
+    M --> R["预留物理链路与交换机端口<br/>记录新的数据块到达事件"]
+    R --> E
 ```
 
-Instead, you may build the Docker Image locally via this repository itself.
-```sh
-./utils/build_docker_image.sh
-./utils/start_docker_container.sh
+集合通信被表示为一组数据块（chunk）。每个数据块具有源 NPU 和一个或多个目标 NPU；合成器根据数据块当前位置、路由传输时间、物理链路占用情况和交换机并发约束安排传输，直到所有目标条件得到满足。
+
+## 环境要求
+
+- CMake 3.26 或更高版本
+- 支持 C++17 的编译器：GCC、Clang 或 MSVC
+- Linux、macOS 或 Windows
+- 启用测试时需要网络连接，CMake 会通过 `FetchContent` 获取 GoogleTest
+
+工程默认启用编译警告即错误（`CMAKE_COMPILE_WARNING_AS_ERROR=ON`）。
+
+## 构建
+
+### 通用 CMake 命令
+
+```bash
+git clone https://github.com/EternalLied/tacos.git FTACAS
+cd FTACAS
+
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+cmake --build build --config Release --parallel
 ```
 
-## Compiling TACOS
-You can compile TACOS using the provided script (`tacos.sh`)
-```sh
-./tacos.sh configure  # Running CMake to configure the build
-./tacos.sh build  # Compiles TACOS
-```
+主要构建目标如下：
 
-After a successful build, the project will compile TACOS as a library file (`libtacos.a`) as well as an example executable file from `src/main.cpp`
-```text
-build
-├── bin
-│   └── tacos
-└── lib
-    └── libtacos.a
-```
+| CMake 目标 | 输出 | 说明 |
+|---|---|---|
+| `tacos` | `build/lib` 下的静态库 | 拓扑、集合通信与合成器库 |
+| `tacos_exec` | `build/bin` 下的 `tacos` 可执行文件 | 命令行实验入口 |
 
-## Executing TACOS
-You can run the compiled example binary (`build/bin/tacos`) either directly or via the provided script.
-```sh
-./tacos.sh run
-```
+单配置生成器通常生成 `build/bin/tacos`；Visual Studio 等多配置生成器通常生成 `build/bin/Release/tacos.exe`。
 
-## Regression Tests
-TACOS is also equipped with a small set of simple regression tests (inside the `tests/` directory). You can compile and run these tests via the script.
-```sh
-./tacos.sh configure --with-tests  # Enables Debug mode and tests/ compilation
+### 兼容脚本
+
+Linux/macOS 也可使用仓库中的 Bash 脚本：
+
+```bash
+chmod +x tacos.sh
+./tacos.sh configure
 ./tacos.sh build
-./tacos.sh test  # Runs ctest for regression tests
-```
-Since this builds TACOS with debug mode (which is significantly slower), we recommend to re-compile TACOS without passing the `--with-tests` option to enable compiler optimizations.
-
-
-# Deeper Dive
-## Network Topology
-Network topologies are declared inside `include/tacos/topology` and defined inside `src/topology` directories.
-
-One can declare a new network topology file by creating a new header file and a new class inheriting the base `Topology` class. One can add any class member variables as they wish, but often times having only the constructor is sufficient. For example, see the `include/tacos/topology/mesh_2d.h` declaration:
-```cpp
-#pragma once
-
-#include <tacos/topology/topology.h>
-
-namespace tacos {
-class Mesh2D final : public Topology {
-  public:
-    Mesh2D(int width, int height, Bandwidth bandwidth, Latency latency) noexcept;
-};
-}  // namespace tacos
 ```
 
-Then, one can actually define the topology/constructor inside the `src/topology` directory. Important APIs to do this are:
-- `setNpusCount_(npusCount)`
-  - Set the number of NPUs (i.e., endpoints) inside the topology.
-- `connect_(src, dest, bandwidth, latency, bidirectional)`
-  - Create a connection between `src -> dest`.
-  - This connection's bandwidth and latency is provided in **GiB/s** and **microseconds (us)**, respectively.
-  - Note this API constructs a **unidirectional** connection. You may set bidirectional=true to automatically construct `dest -> src` connectivity with the same bandwidth and latency numbers.
+`./tacos.sh configure --with-tests` 会启用 Debug 配置和测试。脚本还提供 `run`、`test` 与 `clean` 子命令；其中 `run` 使用 `build/bin/Release/tacos` 路径，单配置构建可直接运行 `build/bin/tacos`。
 
-For example, the implementation of `width x height` 2D Mesh (`src/topology/mesh_2d.cpp`):
+## 命令行使用
+
+```text
+tacos [topology] [collective] [data_size] [multi|enable] [rounds]
+```
+
+以下示例使用单配置生成器的可执行文件路径；Windows 多配置构建可替换为 `./build/bin/Release/tacos.exe`。
+
+```bash
+# 默认场景：mesh2d + alltoall + 1024 MiB
+./build/bin/tacos
+
+# 4×4 Mesh 上的 1 GiB AllToAll
+./build/bin/tacos mesh2d alltoall 1GB
+
+# 8 节点单交换机拓扑上的 64 MiB AllGather
+./build/bin/tacos switch_clique allgather 64MB
+
+# 执行 100 轮随机化合成并保留最佳结果
+./build/bin/tacos DGX2_2 allgather 12MB multi 100
+```
+
+### 参数说明
+
+| 参数 | 可选值 | 默认值 | 说明 |
+|---|---|---|---|
+| `topology` | 见下文“内置拓扑” | `mesh2d` | 拓扑名称，区分大小写 |
+| `collective` | `allgather`、`alltoall` | `alltoall` | 集合通信类型 |
+| `data_size` | 正数，可带 `B`、`KB`、`MB`、`GB` 后缀 | `1024 MiB` | 每个 NPU 的输出缓冲区总大小 |
+| `multi` 或 `enable` | 可选 | 关闭 | 启用多轮随机化合成 |
+| `rounds` | 正整数 | `10` | 多轮模式的最大执行轮数 |
+
+数据量单位采用二进制换算：`1KB = 1024 B`、`1MB = 1024 KiB`、`1GB = 1024 MiB`。CLI 当前将 `collectivesCount` 固定为 1，并按下式确定数据块大小：
+
+```text
+chunkSize = data_size / npusCount
+```
+
+多轮模式下可按 `Ctrl+C` 请求中断；程序会在当前轮结束后汇总已完成轮次、失败轮次、最佳轮次及对应指标。
+
+## 内置拓扑
+
+命令行拓扑由 `src/topology_factory.cpp` 中的 `createTopology(...)` 注册和构造。
+
+| 拓扑名称 | NPU 数 | 场景说明 |
+|---|---:|---|
+| `mesh2d` | 16 | 4×4 二维 Mesh，链路为 50 GiB/s、0.5 μs |
+| `switch_clique` | 8 | 单交换机全连接场景，采用 Cut-Through |
+| `DGX1` | 8 | DGX1 TE-CCL 设备直连拓扑 |
+| `DGX2_2` | 32 | 双机箱 DGX2，机箱内 NVSwitch、机箱间设备直连 |
+| `DGX2_2_A` | 32 | 双机箱 DGX2，使用单个共享 IB 交换机连接机箱 |
+| `DGX2_2_B` | 32 | 双机箱 DGX2，使用双 IB 交换机及多条并行互联链路 |
+| `NDv2_2` | 16 | 双机箱 NDv2，包含机箱内异构直连和中心交换机 |
+| `NDv2_4` | 32 | 四机箱 NDv2，包含机箱内异构直连和中心交换机 |
+| `AMD_2` | 32 | 双机箱 AMD MI250，包含设备直连和多级交换机 |
+
+这些场景的尺寸、带宽、延迟和交换机参数目前由工厂函数固定。需要调整实验配置时，可修改对应构造函数或 `src/topology_factory.cpp` 中的注册项。
+
+## 输出指标
+
+| 输出字段 | 单位 | 含义 |
+|---|---|---|
+| `Time to solve` | ms | 合成器求解所需的实际运行时间 |
+| `Collective Time` | μs | 合成调度完成集合通信的估计时间 |
+| `Algorithm bandwidth` | GiB/s | 根据每个 NPU 的输出数据量与集合通信估计时间计算 |
+| `Average link utilization` | % | 物理链路平均忙碌时间占比，统计时排除交换机—交换机链路 |
+| `Best collective time` | μs | 多轮模式下的最短集合通信估计时间 |
+| `Total/Average synthesis time` | ms | 多轮模式下的总求解耗时与平均每轮耗时 |
+
+程序还会输出 NPU 和交换机数量、Device-to-Device、Device-to-Switch、Switch-to-Device、Switch-to-Switch 链路数量，以及数据块数量和单个数据块大小。
+
+## C++ API
+
+下面的示例构造 4×4 Mesh 并执行一次 AllGather 合成：
+
 ```cpp
+#include <cstdint>
+#include <iostream>
+#include <tacos/collective/all_gather.h>
+#include <tacos/synthesizer/synthesizer.h>
 #include <tacos/topology/mesh_2d.h>
 
-using namespace tacos;
-
-Mesh2D::Mesh2D(const int width,
-               const int height,
-               const Bandwidth bandwidth,
-               const Latency latency) noexcept : Topology() {
-
-    setNpusCount_(width * height);  // number of NPUs = width * height
-
-    // connect x-axis wise
-    for (auto row = 0; row < height; ++row) {
-        for (auto col = 0; col < (width - 1); ++col) {
-            const auto src = (row * width) + col;
-            const auto dest = src + 1;
-            connect_(src, dest, bandwidth, latency, true);  // connection
-        }
-    }
-
-    // connect y-axis wise
-    for (auto row = 0; row < (height - 1); ++row) {
-        for (auto col = 0; col < width; ++col) {
-            const auto src = (row * width) + col;
-            const auto dest = src + width;
-            connect_(src, dest, bandwidth, latency, true);  // connection
-        }
-    }
-}
-```
-
-Finally, make sure to list newly added files inside the `src/CMakeLists.txt` file.
-```cmake
-add_library(tacos
-    ...
-    topology/mesh_2d.cpp ${CMAKE_SOURCE_DIR}/include/tacos/topology/mesh_2d.h
-    ...
-)
-```
-
-## Collective Pattern
-Currently, TACOS only supports the **All-Gather** collective pattern is being supported, with **Reduce-Scatter** and **All-Reduce** pattern implementations in progress. You can see the signature of the All-Gather pattern inside `include/tacos/collective/all_gather.h`:
-```cpp
-class AllGather final : public Collective {
-  public:
-    AllGather(int npusCount, int collectivesCount = 1) noexcept;
-```
-- `npusCount`: Number of NPUs of the target topology.
-  - This can easily be retrieved from the target topology itself via `topology.npusCount()`.
-- `collectivesCount`: Number of initial (input) chunks per each NPU.
-    - For example, if `npusCount=4` and `collectivesCount=3`, each NPU will start with 3 chunks (input buffer) and end up with 12 chunks (output buffer).
- 
-## TACOS API
-TACOS synthesizer is simply instantiated by calling its constructor without any argument:
-```cpp
-#include <tacos/synthesizer/synthesizer.h>
-
-using namespace tacos;
-
 int main() {
-  auto synthesizer = Synthesizer();
+    auto topology = tacos::Mesh2D(4, 4, 50.0, 0.5);
+    topology.finalizeReachability_();
+
+    const auto npusCount = topology.npusCount();
+    const auto collective = tacos::AllGather(npusCount);
+
+    constexpr int64_t outputBufferSize = int64_t{1024} << 20;  // 1 GiB
+    const auto chunkSize = outputBufferSize / npusCount;
+
+    auto synthesizer = tacos::Synthesizer();
+    const auto collectiveTime = synthesizer.solve(topology, collective, chunkSize);
+
+    std::cout << "Collective Time: " << collectiveTime << " us\n";
+    std::cout << "Average link utilization: "
+              << synthesizer.calculateLinkUtilization(topology) << "%\n";
 }
 ```
 
-The synthesizer has `solve(topology, collective, chunkSize) -> time` method to synthesize the target collective algorithm.
-- `topology` is the target network topology object.
-- `collective` is the target collective communication pattern (for now, an `All-Gather` pattern).
-- `chunkSize` is the size of each chunk, in bytes.
-  - For example, recall the All-Gather with `npusCount=4` and `collectivesCount=3`. If the `chunkSize` is 1,048,576 (1 MB), the input buffer size of this All-Gather is 3 MB, and the output buffer size is 12 MB.
-  - In other words, if you know the input buffer size, `chunkSize` can be deduced via `(chunk size) = (input buffer size) / (collectivesCount)`.
-  - Likely, from provided output buffer size, `chunkSize` can be deduced via `(chunk size) = (output buffer size) / (collectivesCount * npusCount)`
+主要接口约定：
 
-`solve(solve(topology, collective, chunkSize) -> time` returns a `time` value, which is the estimated collective time of the synthesized collective algorithm. The unit of time is in microseconds (us).
-- TACOS is currently being upgraded to also generate an MSCCL-XML representation, which is a concise representation that holds the actual collective algorithm, not just the estimated collective time.
+- 链路带宽单位为 GiB/s，链路延迟和 `solve(...)` 返回值单位为 μs。
+- `chunkSize` 与输出缓冲区大小单位为字节。
+- `AllGather(npusCount, collectivesCount)` 创建 `npusCount × collectivesCount` 个数据块，每个数据块需要到达全部 NPU。
+- `AllToAll(npusCount, collectivesCount)` 创建 `npusCount² × collectivesCount` 个数据块，每个数据块只有一个目标 NPU。
+- 手动构造或修改物理拓扑后，调用 `finalizeReachability_()` 更新设备间可达性。
+- `Synthesizer::solveMultiRound(...)` 提供多轮搜索，并通过 `MultiRoundResult` 返回最佳合成器、最佳时间、最佳轮次及统计信息。
 
-`src/main.cpp` implements an example TACOS run by instantiating a Mesh2D topology and an All-Gather collective, as below:
-```cpp
-int main() {
-  // create topology
-  const auto topology = Mesh2D(4, 3, 50, 0.5);  // 4x3 (12-NPU) Mesh, each link: 50 GiB/s & 0.5 us
-  const auto npusCount = topology.npusCount();
+## 扩展拓扑
 
-  // create collective
-  const Collective::ChunkSize outputBufferSize = 12 * (1 << 20);  // 12 MiB
-  const auto collectivesCount = 3;  // 3 initial chunks per each NPU
-  const auto collective = AllGather(npusCount, collectivesCount);
-  const auto chunkSize = outputBufferSize / (npusCount * collectivesCount);
+新的物理拓扑可直接使用 `Topology` 提供的接口构建：
 
-  // run synthesizer
-  auto synthesizer = Synthesizer();
-  auto collectiveTime = synthesizer.solve(topology, collective, chunkSize);  // TACOS API call
-  std::cout << "Collective Time: " << collectiveTime << " us" << std::endl;
-}
+1. 使用 `setNpusCount_(...)` 设置设备数量。
+2. 使用 `addPhysLink(...)` 添加有向物理链路；双向连接需要分别添加两个方向。
+3. 使用 `addSwitch(...)` 添加交换机，并配置复制能力、输入/输出并发上限和转发模式。
+4. 通过 `deviceNode(...)` 与 `switchNode(...)` 获取物理图节点编号。
+5. 完成建图后调用 `finalizeReachability_()`。
+6. 如需从 CLI 使用，在 `src/topology_factory.cpp` 中注册名称，并将新增源文件加入 `src/CMakeLists.txt`。
+
+两种交换机转发模式的建模方式如下：
+
+| 模式 | 建模方式 |
+|---|---|
+| `STORE_AND_FORWARD` | 存储转发，逐段累计链路延迟和传输时延 |
+| `CUT_THROUGH` | 直通转发，按流水传输和瓶颈链路计算路径时延 |
+
+## 测试
+
+使用 CMake 构建并运行回归测试：
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
 ```
+
+上述命令使用 Release 配置，适合耗时较长的大型拓扑回归用例。
+
+也可使用兼容脚本：
+
+```bash
+./tacos.sh configure --with-tests
+./tacos.sh build
+./tacos.sh test
+```
+
+测试位于 `tests/`，覆盖 Mesh2D、异构 Mesh2D、Hypercube3D、Torus3D、事件队列以及 AllGather、AllToAll 的数据块定义和典型调度结果。C++ 代码格式由 `.clang-format` 定义，可运行 `./utils/run_clang_format.sh` 统一格式化。
+
+## 目录结构
+
+```text
+FTACAS/
+├── include/tacos/              # 对外 C++ 头文件
+│   ├── collective/             # Collective、AllGather、AllToAll
+│   ├── event_queue/            # 事件队列与计时器
+│   ├── synthesizer/            # 合成器与时间扩展网络
+│   └── topology/               # 拓扑基类和具体拓扑
+├── src/
+│   ├── collective/             # 集合通信模式实现
+│   ├── event_queue/            # 事件驱动时间管理
+│   ├── synthesizer/            # 匹配、路由、资源预留与多轮搜索
+│   ├── topology/               # 物理拓扑实现
+│   ├── main.cpp                # CLI、参数解析与指标输出
+│   └── topology_factory.cpp    # 内置拓扑注册
+├── tests/                      # GoogleTest 回归测试
+├── docs/                       # 项目架构资料
+├── results/                    # 实验数据、结果样例与绘图脚本
+└── CMakeLists.txt              # 构建入口
+```
+
+`results/plot_figure.py` 用于生成 TECCL 与 FTACAS 的对比图，默认读取 `results/data.xlsx`，依赖 pandas、NumPy、Matplotlib 及 Excel 读取引擎。
+
+## 贡献与问题反馈
+
+可在 [GitHub Issues](https://github.com/EternalLied/tacos/issues) 中报告问题或讨论功能建议。提交代码前请完成构建和回归测试，并遵循现有 C++ 格式与目录结构。
+
+## 许可证与引用
+
+本工程采用 [MIT License](LICENSE)。FTACAS 基于 TACOS 开发，TACOS 原始论文为：
+
+> William Won, Midhilesh Elavazhagan, Sudarshan Srinivasan, Swati Gupta, and Tushar Krishna. **TACOS: Topology-Aware Collective Algorithm Synthesizer for Distributed Machine Learning.** MICRO 2024.
+
+论文 DOI：[10.1109/MICRO61859.2024.00068](https://doi.org/10.1109/MICRO61859.2024.00068)。完整引用信息见 [CITATION.cff](CITATION.cff)。

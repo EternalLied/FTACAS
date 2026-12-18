@@ -33,7 +33,8 @@ Mesh2D_Hetero::Mesh2D_Hetero(const int width,
         for (auto col = 0; col < (width - 1); ++col) {
             const auto src = (row * width) + col;
             const auto dest = src + 1;
-            connect_(src, dest, bandwidthWidth, latencyWidth, true);
+            addPhysLink(deviceNode(src), deviceNode(dest), bandwidthWidth, latencyWidth);
+            addPhysLink(deviceNode(dest), deviceNode(src), bandwidthWidth, latencyWidth);
         }
     }
 
@@ -42,7 +43,8 @@ Mesh2D_Hetero::Mesh2D_Hetero(const int width,
         for (auto col = 0; col < width; ++col) {
             const auto src = (row * width) + col;
             const auto dest = src + width;
-            connect_(src, dest, bandwidthHeight, latencyHeight, true);
+            addPhysLink(deviceNode(src), deviceNode(dest), bandwidthHeight, latencyHeight);
+            addPhysLink(deviceNode(dest), deviceNode(src), bandwidthHeight, latencyHeight);
         }
     }
 }

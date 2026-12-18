@@ -29,13 +29,15 @@ Torus3D::Torus3D(int size_x, int size_y, int size_z, Bandwidth bandwidth, Latenc
                 const auto dest_x = x + 1;
                 const auto src = (z * size_x * size_y) + (y * size_x) + x;
                 const auto dest = (z * size_x * size_y) + (y * size_x) + dest_x;
-                connect_(src, dest, bandwidth, latency, true);
+                addPhysLink(deviceNode(src), deviceNode(dest), bandwidth, latency);
+                addPhysLink(deviceNode(dest), deviceNode(src), bandwidth, latency);
             }
 
             // wrap-around
             const auto src = (z * size_x * size_y) + (y * size_x) + (size_x - 1);
             const auto dest = (z * size_x * size_y) + (y * size_x);
-            connect_(src, dest, bandwidth, latency, true);
+            addPhysLink(deviceNode(src), deviceNode(dest), bandwidth, latency);
+            addPhysLink(deviceNode(dest), deviceNode(src), bandwidth, latency);
         }
     }
 
@@ -47,13 +49,15 @@ Torus3D::Torus3D(int size_x, int size_y, int size_z, Bandwidth bandwidth, Latenc
                 const auto src = (z * size_x * size_y) + (y * size_x) + x;
                 const auto dest = (z * size_x * size_y) + (dest_y * size_x) + x;
 
-                connect_(src, dest, bandwidth, latency, true);
+                addPhysLink(deviceNode(src), deviceNode(dest), bandwidth, latency);
+                addPhysLink(deviceNode(dest), deviceNode(src), bandwidth, latency);
             }
 
             // wrap-around
             const auto src = (z * size_x * size_y) + ((size_y - 1) * size_x) + x;
             const auto dest = (z * size_x * size_y) + +x;
-            connect_(src, dest, bandwidth, latency, true);
+            addPhysLink(deviceNode(src), deviceNode(dest), bandwidth, latency);
+            addPhysLink(deviceNode(dest), deviceNode(src), bandwidth, latency);
         }
     }
 
@@ -65,13 +69,15 @@ Torus3D::Torus3D(int size_x, int size_y, int size_z, Bandwidth bandwidth, Latenc
                 const auto src = (z * size_x * size_y) + (y * size_x) + x;
                 const auto dest = (dest_z * size_x * size_y) + (y * size_x) + x;
 
-                connect_(src, dest, bandwidth, latency, true);
+                addPhysLink(deviceNode(src), deviceNode(dest), bandwidth, latency);
+                addPhysLink(deviceNode(dest), deviceNode(src), bandwidth, latency);
             }
 
             // wrap-around
             const auto src = ((size_z - 1) * size_x * size_y) + (y * size_x) + x;
             const auto dest = (y * size_x) + x;
-            connect_(src, dest, bandwidth, latency, true);
+            addPhysLink(deviceNode(src), deviceNode(dest), bandwidth, latency);
+            addPhysLink(deviceNode(dest), deviceNode(src), bandwidth, latency);
         }
     }
 }

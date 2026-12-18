@@ -23,7 +23,8 @@ TEST_F(TestConfig, Torus3x3x3) {
     const auto latency = 0.5;
     const auto bandwidth = 50.0;
 
-    const auto topology = Torus3D(x, y, z, bandwidth, latency);
+    auto topology = Torus3D(x, y, z, bandwidth, latency);
+    topology.finalizeReachability_();
     const auto npusCount = topology.npusCount();
     ASSERT_EQ(npusCount, x * y * z);
 
@@ -54,7 +55,8 @@ TEST_F(TestConfig, Torus3x4x5) {
     const auto latency = 0.5;
     const auto bandwidth = 50.0;
 
-    const auto topology = Torus3D(x, y, z, bandwidth, latency);
+    auto topology = Torus3D(x, y, z, bandwidth, latency);
+    topology.finalizeReachability_();
     const auto npusCount = topology.npusCount();
     ASSERT_EQ(npusCount, x * y * z);
 
@@ -85,7 +87,8 @@ TEST_F(TestConfig, Torus4x2x3) {
     const auto latency = 0.5;
     const auto bandwidth = 50.0;
 
-    const auto topology = Torus3D(x, y, z, bandwidth, latency);
+    auto topology = Torus3D(x, y, z, bandwidth, latency);
+    topology.finalizeReachability_();
     const auto npusCount = topology.npusCount();
     ASSERT_EQ(npusCount, x * y * z);
 
@@ -104,7 +107,7 @@ TEST_F(TestConfig, Torus4x2x3) {
         minCollectiveTime = std::min(minCollectiveTime, collectiveTime);
     }
 
-    const auto expected = 11673.67;
+    const auto expected = 10006.00;
     const auto margin = expected * tolerance;
     ASSERT_NEAR(minCollectiveTime, expected, margin);
 }

@@ -23,7 +23,8 @@ TEST_F(TestConfig, Hypercube3x3x3) {
     const auto latency = 0.5;
     const auto bandwidth = 50.0;
 
-    const auto topology = Hypercube3D(x, y, z, bandwidth, latency);
+    auto topology = Hypercube3D(x, y, z, bandwidth, latency);
+    topology.finalizeReachability_();
     const auto npusCount = topology.npusCount();
     ASSERT_EQ(npusCount, x * y * z);
 
@@ -54,7 +55,8 @@ TEST_F(TestConfig, Hypercube3x4x5) {
     const auto latency = 0.5;
     const auto bandwidth = 50.0;
 
-    const auto topology = Hypercube3D(x, y, z, bandwidth, latency);
+    auto topology = Hypercube3D(x, y, z, bandwidth, latency);
+    topology.finalizeReachability_();
     const auto npusCount = topology.npusCount();
     ASSERT_EQ(npusCount, x * y * z);
 
@@ -85,7 +87,8 @@ TEST_F(TestConfig, Hypercube4x2x3) {
     const auto latency = 0.5;
     const auto bandwidth = 50.0;
 
-    const auto topology = Hypercube3D(x, y, z, bandwidth, latency);
+    auto topology = Hypercube3D(x, y, z, bandwidth, latency);
+    topology.finalizeReachability_();
     const auto npusCount = topology.npusCount();
     ASSERT_EQ(npusCount, x * y * z);
 
